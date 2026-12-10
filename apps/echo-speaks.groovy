@@ -4346,9 +4346,12 @@ void finishWorkQ(response, extData){
                     def child = getChildDevice((String)extItem.deviceId)
                     if(!child) { logWarn("$meth | Device ${extItem.deviceId} not found (deleted?) | Skipping ${extItem.callback} callback"); return }
                     // Hubitat blocks computed device commands (SecurityException: Computed device command 'finishSendSpeak' is not allowed),
-                    // so call the known callback directly. finishSendSpeak is the only callback the drivers pass.
-                    if((String)extItem.callback == "finishSendSpeak") { child.finishSendSpeak(sData, statusCode, extItem) }
-                    else { child."${(String)extItem.callback}"(sData, statusCode, extItem) }
+                    // so call each known callback directly: finishSendSpeak (device/zone drivers) and finishSendSpeakZ (zone speak relay).
+                    switch((String)extItem.callback) {
+                        case "finishSendSpeak":  child.finishSendSpeak(sData, statusCode, extItem); break
+                        case "finishSendSpeakZ": child.finishSendSpeakZ(sData, statusCode, extItem); break
+                        default: logWarn("$meth | Unsupported callback ${extItem.callback} for device ${extItem.deviceId} | Skipping")
+                    }
                 } catch(ex) {
                     logError("$meth | ${extItem.callback} callback failed for device ${extItem.deviceId}: ${ex?.getMessage()}", false, ex)
                 }
